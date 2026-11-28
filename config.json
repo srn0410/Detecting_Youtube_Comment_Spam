@@ -1,0 +1,948 @@
+{
+  "_description": "Central configuration for YouTube Comment Spam Detection models (Phase 1: Spam vs Not Spam). Edit any model parameters, spam_threshold, or test_comments below and re-run the notebooks to evaluate.",
+  "paths": {
+    "dataset_csv": "data/custom_unbiased_comments.csv",
+    "uci_csv": "data/raw_uci_comments.csv",
+    "models_dir": "models",
+    "benchmarks_csv": "models/model_benchmarks.csv",
+    "best_model_path": "models/best_spam_model.joblib",
+    "best_model_meta_path": "models/best_spam_config.json"
+  },
+  "evaluation": {
+    "random_seed": 42,
+    "n_splits": 5,
+    "holdout_fold": 0,
+    "spam_threshold": 0.50,
+    "threshold_sweep": [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70],
+    "latency_batch_size": 1000
+  },
+  "text_cleaning": {
+    "replace_urls": true,
+    "remove_emojis": true,
+    "lowercase": true,
+    "strip_punctuation": true,
+    "keep_hinglish": true
+  },
+  "selection_criteria": {
+    "primary_metric": "cv_spam_f1_mean",
+    "min_cv_accuracy": 0.90,
+    "max_scraped_ham_fpr": 0.05,
+    "max_latency_ms_per_1k": 500.0,
+    "require_full_custom_suite_pass_if_within_f1": 0.005,
+    "threshold_fpr_preference_tolerance": 0.0003
+  },
+  "models": {
+    "random_forest": [
+      {
+        "version": "RF_v1_BoW_100trees",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "RF_v2_BoW_300trees_depth40",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "n_estimators": 300,
+        "max_depth": 40,
+        "min_samples_leaf": 1,
+        "class_weight": "balanced"
+      },
+      {
+        "version": "RF_v3_TFIDF_1g_200trees",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "RF_v4_TFIDF_12g_200trees",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "RF_v5_TFIDF_12g_300trees_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 2,
+        "class_weight": "balanced"
+      },
+      {
+        "version": "RF_v6_TFIDF_8k_300trees_depth50",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 300,
+        "max_depth": 50,
+        "min_samples_leaf": 1,
+        "class_weight": "balanced"
+      }
+    ],
+    "naive_bayes": [
+      {
+        "version": "NB_v1_BoW_MNB_alpha1.0",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "nb_variant": "multinomial",
+        "alpha": 1.0,
+        "fit_prior": true
+      },
+      {
+        "version": "NB_v2_BoW_MNB_alpha0.5",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "nb_variant": "multinomial",
+        "alpha": 0.5,
+        "fit_prior": true
+      },
+      {
+        "version": "NB_v3_TFIDF_12g_MNB_alpha1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 1.0,
+        "fit_prior": true
+      },
+      {
+        "version": "NB_v4_TFIDF_12g_MNB_alpha0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 0.5,
+        "fit_prior": true
+      },
+      {
+        "version": "NB_v5_TFIDF_12g_MNB_alpha0.1",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 0.1,
+        "fit_prior": true
+      },
+      {
+        "version": "NB_v6_TFIDF_12g_ComplementNB_alpha0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "complement",
+        "alpha": 0.5,
+        "fit_prior": true
+      }
+    ],
+    "logistic_regression": [
+      {
+        "version": "LR_v1_BoW_C1.0",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v2_TFIDF_1g_C1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v3_TFIDF_12g_C0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 0.5,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v4_TFIDF_12g_C1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v5_TFIDF_12g_C5.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 5.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v6_TFIDF_8k_C2.0_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 2.0,
+        "class_weight": "balanced",
+        "max_iter": 1000
+      },
+      {
+        "version": "LR_v7_TFIDF_8k_C5.0_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 5.0,
+        "class_weight": "balanced",
+        "max_iter": 1000
+      }
+    ],
+    "linear_svc": [
+      {
+        "version": "SVC_v1_BoW_C1.0_sigmoid",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "C": 1.0,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "SVC_v2_TFIDF_12g_C0.5_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 0.5,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "SVC_v3_TFIDF_12g_C1.0_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "SVC_v4_TFIDF_8k_C1.0_balanced_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": "balanced",
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "SVC_v5_TFIDF_12g_C2.0_isotonic",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 2.0,
+        "class_weight": null,
+        "calibration_method": "isotonic",
+        "calibration_cv": 3
+      }
+    ],
+    "word2vec_knn": [
+      {
+        "version": "W2V_KNN_v1_dim100_sg1_k3_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 3,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "W2V_KNN_v2_dim100_sg1_k5_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "W2V_KNN_v3_dim100_sg1_k7_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 7,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "W2V_KNN_v4_dim100_sg1_k5_dist_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "cosine"
+      },
+      {
+        "version": "W2V_KNN_v5_dim100_sg0_k5_euclidean",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 0,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "euclidean"
+      },
+      {
+        "version": "W2V_KNN_v6_dim150_sg1_k5_tfidf_pool",
+        "vector_size": 150,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "tfidf",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "cosine"
+      }
+    ]
+  },
+  "test_comments": [
+    {
+      "text": "Bhai mast explanation op video, DSA clear ho gaya!",
+      "expected_label": 0,
+      "category": "Hinglish Genuine Praise"
+    },
+    {
+      "text": "Sir bahut accha samjhaya thank you! Please make part 2 soon.",
+      "expected_label": 0,
+      "category": "Hinglish Genuine Question/Praise"
+    },
+    {
+      "text": "Watching from Bengaluru, your voice and editing are top notch.",
+      "expected_label": 0,
+      "category": "English Genuine Praise"
+    },
+    {
+      "text": "Bhai koi bata sakta hai 12:40 par jo song baj raha tha uska naam kya hai?",
+      "expected_label": 0,
+      "category": "Hinglish Genuine Question"
+    },
+    {
+      "text": "Subscribe my telegram channel t.me/fastcash99 and earn 5000 daily guaranteed!",
+      "expected_label": 1,
+      "category": "Indian Telegram Scam"
+    },
+    {
+      "text": "Check bit.ly/xyz free cash giveaway!! Tap my profile pic fast",
+      "expected_label": 1,
+      "category": "Shortlink Giveaway Spam"
+    },
+    {
+      "text": "Sub4sub guys please subscribe my small gaming channel I will sub back 100%",
+      "expected_label": 1,
+      "category": "Sub4Sub Self-Promo"
+    },
+    {
+      "text": "Bhai intraday sure shot calls ke liye whatsapp karo +91 98XXXXXX10 daily 10k profit",
+      "expected_label": 1,
+      "category": "Hinglish WhatsApp Stock/Crypto Scam"
+    },
+    {
+      "text": "I made $4500 in one week trading crypto with Mr. Sharma, search him on telegram!",
+      "expected_label": 1,
+      "category": "Crypto Impersonation Bot"
+    },
+    {
+      "text": "Check out my new mixtape on SoundCloud guys link in bio!!",
+      "expected_label": 1,
+      "category": "UCI-Style Music Promo Spam"
+    },
+    {
+      "text": "Ye video dekh ke mood fresh ho gaya yaar, full comedy lol",
+      "expected_label": 0,
+      "category": "Hinglish Comedy Reaction"
+    },
+    {
+      "text": "Work from home part time job 2000rs per day link in my bio dm fast",
+      "expected_label": 1,
+      "category": "Hinglish/IN Job Scam"
+    }
+  ],
+  "sentiment_paths": {
+    "dataset_csv": "data/custom_sentiment_comments.csv",
+    "benchmarks_csv": "models/sentiment_benchmarks.csv",
+    "best_model_path": "models/best_sentiment_model.joblib",
+    "best_model_meta_path": "models/best_sentiment_config.json"
+  },
+  "sentiment_evaluation": {
+    "random_seed": 42,
+    "n_splits": 5,
+    "holdout_fold": 0,
+    "sentiment_threshold": 0.50,
+    "threshold_sweep": [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70],
+    "latency_batch_size": 1000
+  },
+  "sentiment_text_cleaning": {
+    "replace_urls": true,
+    "map_sentiment_emojis": true,
+    "expand_negations": true,
+    "lowercase": true,
+    "strip_punctuation": true,
+    "keep_hinglish": true
+  },
+  "sentiment_selection_criteria": {
+    "primary_metric": "cv_macro_f1_mean",
+    "min_cv_accuracy": 0.88,
+    "max_latency_ms_per_1k": 500.0,
+    "require_full_custom_suite_pass_if_within_f1": 0.005,
+    "threshold_balance_preference_tolerance": 0.0005
+  },
+  "sentiment_models": {
+    "random_forest": [
+      {
+        "version": "S_RF_v1_BoW_100trees",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "S_RF_v2_BoW_300trees_depth40",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "n_estimators": 300,
+        "max_depth": 40,
+        "min_samples_leaf": 1,
+        "class_weight": "balanced"
+      },
+      {
+        "version": "S_RF_v3_TFIDF_1g_200trees",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "S_RF_v4_TFIDF_12g_200trees",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": null
+      },
+      {
+        "version": "S_RF_v5_TFIDF_12g_300trees_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 2,
+        "class_weight": "balanced"
+      },
+      {
+        "version": "S_RF_v6_TFIDF_8k_300trees_depth50",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "n_estimators": 300,
+        "max_depth": 50,
+        "min_samples_leaf": 1,
+        "class_weight": "balanced"
+      }
+    ],
+    "naive_bayes": [
+      {
+        "version": "S_NB_v1_BoW_MNB_alpha1.0",
+        "vectorizer": "bow",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "nb_variant": "multinomial",
+        "alpha": 1.0,
+        "fit_prior": true
+      },
+      {
+        "version": "S_NB_v2_BoW_MNB_alpha0.5",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "nb_variant": "multinomial",
+        "alpha": 0.5,
+        "fit_prior": true
+      },
+      {
+        "version": "S_NB_v3_TFIDF_12g_MNB_alpha1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 1.0,
+        "fit_prior": true
+      },
+      {
+        "version": "S_NB_v4_TFIDF_12g_MNB_alpha0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 0.5,
+        "fit_prior": true
+      },
+      {
+        "version": "S_NB_v5_TFIDF_12g_MNB_alpha0.1",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "multinomial",
+        "alpha": 0.1,
+        "fit_prior": true
+      },
+      {
+        "version": "S_NB_v6_TFIDF_12g_ComplementNB_alpha0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "nb_variant": "complement",
+        "alpha": 0.5,
+        "fit_prior": true
+      }
+    ],
+    "logistic_regression": [
+      {
+        "version": "S_LR_v1_BoW_C1.0",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v2_TFIDF_1g_C1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 1],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v3_TFIDF_12g_C0.5",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 0.5,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v4_TFIDF_12g_C1.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v5_TFIDF_12g_C5.0",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 5.0,
+        "class_weight": null,
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v6_TFIDF_8k_C2.0_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 2.0,
+        "class_weight": "balanced",
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v7_TFIDF_8k_C5.0_balanced",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 5.0,
+        "class_weight": "balanced",
+        "max_iter": 1000
+      },
+      {
+        "version": "S_LR_v8_WordChar_C2.0_balanced",
+        "vectorizer": "word_char",
+        "ngram_range": [1, 2],
+        "max_features": 10000,
+        "char_max_features": 12000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 2.0,
+        "class_weight": "balanced",
+        "max_iter": 1000
+      }
+    ],
+    "linear_svc": [
+      {
+        "version": "S_SVC_v1_BoW_C1.0_sigmoid",
+        "vectorizer": "bow",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "C": 1.0,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "S_SVC_v2_TFIDF_12g_C0.5_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 0.5,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "S_SVC_v3_TFIDF_12g_C1.0_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": null,
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "S_SVC_v4_TFIDF_8k_C1.0_balanced_sigmoid",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 8000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": "balanced",
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      },
+      {
+        "version": "S_SVC_v5_TFIDF_12g_C2.0_isotonic",
+        "vectorizer": "tfidf",
+        "ngram_range": [1, 2],
+        "max_features": 5000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 2.0,
+        "class_weight": null,
+        "calibration_method": "isotonic",
+        "calibration_cv": 3
+      },
+      {
+        "version": "S_SVC_v6_WordChar_C1.0_balanced_sigmoid",
+        "vectorizer": "word_char",
+        "ngram_range": [1, 2],
+        "max_features": 10000,
+        "char_max_features": 12000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "C": 1.0,
+        "class_weight": "balanced",
+        "calibration_method": "sigmoid",
+        "calibration_cv": 3
+      }
+    ],
+    "word2vec_knn": [
+      {
+        "version": "S_W2V_KNN_v1_dim100_sg1_k3_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 3,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "S_W2V_KNN_v2_dim100_sg1_k5_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "S_W2V_KNN_v3_dim100_sg1_k7_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 7,
+        "weights": "uniform",
+        "metric": "cosine"
+      },
+      {
+        "version": "S_W2V_KNN_v4_dim100_sg1_k5_dist_cosine",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "cosine"
+      },
+      {
+        "version": "S_W2V_KNN_v5_dim100_sg0_k5_euclidean",
+        "vector_size": 100,
+        "window": 5,
+        "min_count": 2,
+        "sg": 0,
+        "epochs": 15,
+        "pooling": "mean",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "euclidean"
+      },
+      {
+        "version": "S_W2V_KNN_v6_dim150_sg1_k5_tfidf_pool",
+        "vector_size": 150,
+        "window": 5,
+        "min_count": 2,
+        "sg": 1,
+        "epochs": 15,
+        "pooling": "tfidf",
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "cosine"
+      }
+    ]
+  },
+  "sentiment_test_comments": [
+    {
+      "text": "Bhai mast video op explanation, DSA clear ho gaya!",
+      "expected_label": 1,
+      "category": "Hinglish Positive Praise"
+    },
+    {
+      "text": "Sir bahut accha samjhaya thank you! Keep it up",
+      "expected_label": 1,
+      "category": "Hinglish Polite Gratitude"
+    },
+    {
+      "text": "Start thoda slow tha par bura bilkul nahi hai, kaafi helpful tutorial.",
+      "expected_label": 1,
+      "category": "Hinglish Contrastive Negation Positive"
+    },
+    {
+      "text": "Not bad at all, this actually fixed my bug in five minutes.",
+      "expected_label": 1,
+      "category": "English Contrastive Negation Positive"
+    },
+    {
+      "text": "Clean editing, clear audio, and super informative breakdown!",
+      "expected_label": 1,
+      "category": "English Genuine Praise"
+    },
+    {
+      "text": "Dil khush ho gaya aaj ki video dekh kar ❤️",
+      "expected_label": 1,
+      "category": "Hinglish Emoji Praise"
+    },
+    {
+      "text": "Itna hype banaya par video bilkul accha nahi laga yaar",
+      "expected_label": 0,
+      "category": "Hinglish Negated Praise Negative"
+    },
+    {
+      "text": "Ekdum bakwas aur time waste video hai, clickbait band karo 👎",
+      "expected_label": 0,
+      "category": "Hinglish Harsh Complaint"
+    },
+    {
+      "text": "Is phone ka camera aur battery dono ghatiya hai paise barbaad",
+      "expected_label": 0,
+      "category": "Hinglish Tech Dissatisfaction"
+    },
+    {
+      "text": "Bhai kuch samajh nahi aaya, audio bhi kharab hai aur logic galat hai",
+      "expected_label": 0,
+      "category": "Hinglish Education Complaint"
+    },
+    {
+      "text": "Total waste of 20 minutes, misleading thumbnail and zero depth.",
+      "expected_label": 0,
+      "category": "English Clickbait Complaint"
+    },
+    {
+      "text": "Terrible app with hidden charges, lost money trusting this review.",
+      "expected_label": 0,
+      "category": "English Finance Complaint"
+    },
+    {
+      "text": "tumhe video banana kisne sikhaya",
+      "expected_label": 0,
+      "category": "Hinglish Sarcasm / Critique"
+    },
+    {
+      "text": "bhai video banana band karo please",
+      "expected_label": 0,
+      "category": "Hinglish Rhetorical Critique"
+    },
+    {
+      "text": "youtube chhod de bhai tere bas ka nahi",
+      "expected_label": 0,
+      "category": "Hinglish Dismissive Roast"
+    },
+    {
+      "text": "isse accha toh main hi bana leta",
+      "expected_label": 0,
+      "category": "Hinglish Comparative Sarcasm"
+    },
+    {
+      "text": "bro ruined a good topic",
+      "expected_label": 0,
+      "category": "English Topic-Spoiler Sarcasm"
+    },
+    {
+      "text": "Not bad at all",
+      "expected_label": 1,
+      "category": "English Short Contrastive Positive"
+    }
+  ]
+}

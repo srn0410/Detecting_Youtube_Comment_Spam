@@ -1,0 +1,66 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 8
+
+skinparam participant {
+  BackgroundColor #F1F5F9
+  BorderColor #1F497D
+  FontColor #0F172A
+}
+skinparam actor {
+  BackgroundColor #FFF7ED
+  BorderColor #EC7C30
+}
+
+actor User
+participant "Streamlit UI\n(Screen 2)" as UI
+participant "CSV\nChecks" as VAL
+participant "Text\nCleaner" as TC
+participant "Spam\nModel" as SPAM
+participant "Sentiment\nModel" as SENT
+participant "CSV\nExporter" as EXP
+
+User -> UI : Upload .csv file + pick text column\nClick "Analyze Batch"
+activate UI
+
+UI -> UI : Browser check (.csv file, <= 5 MB)
+UI -> VAL : Check file encoding, column & <= 5000 rows
+activate VAL
+
+alt Bad file, missing column, or > 5000 rows
+  VAL --> UI : Error ("Missing column or invalid CSV")
+  UI --> User : Show error message & stop
+else Valid CSV file
+  VAL -> TC : Clean all comments in batch
+  activate TC
+  TC --> VAL : Cleaned comments
+  deactivate TC
+
+  VAL -> SPAM : Predict spam for all rows
+  activate SPAM
+  SPAM --> VAL : Spam labels & scores
+  deactivate SPAM
+
+  opt Sentiment check turned ON
+    VAL -> SENT : Predict sentiment for non-spam rows
+    activate SENT
+    SENT --> VAL : Positive / Negative labels & scores
+    deactivate SENT
+  end
+
+  VAL -> EXP : Build result table & clean risky prefixes
+  activate EXP
+  EXP --> VAL : Ready table + summary counts
+  deactivate EXP
+
+  VAL --> UI : Results table + counts
+  deactivate VAL
+  UI -> UI : Keep results in current tab memory
+  UI --> User : Show summary, table & "Download CSV" button
+end
+deactivate UI
+@enduml

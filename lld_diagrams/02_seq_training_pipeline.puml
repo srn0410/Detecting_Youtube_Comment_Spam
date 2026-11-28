@@ -1,0 +1,72 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 8
+
+skinparam participant {
+  BackgroundColor #F1F5F9
+  BorderColor #1F497D
+  FontColor #0F172A
+}
+skinparam actor {
+  BackgroundColor #FFF7ED
+  BorderColor #EC7C30
+}
+
+actor Developer
+participant "Jupyter\nNotebook" as NB
+participant "Data Loader" as DL
+participant "Text Cleaner" as TC
+participant "Word\nConverter" as FV
+participant "Model\nTrainer" as MT
+participant "Model\nFiles" as AS
+
+Developer -> NB : Run training notebook (.ipynb)
+activate NB
+NB -> DL : Load Indian + global CSV & UCI baseline
+activate DL
+DL -> DL : Remove duplicates & hide author names
+DL --> NB : Clean dataset + video groups
+deactivate DL
+
+NB -> TC : Clean all comment text
+activate TC
+TC -> TC : Replace links, clean emojis & Hinglish
+TC --> NB : Cleaned text list
+deactivate TC
+
+NB -> NB : Split by video (80% train / 20% unseen video test, seed=42)
+
+NB -> FV : Convert words to numbers (BoW / TF-IDF / Word2Vec)
+activate FV
+FV --> NB : Train & test features
+deactivate FV
+
+loop Test Multiple Spam Models (RF, LR, NB, LinearSVC, W2V+KNN)
+  NB -> MT : Train & score model
+  activate MT
+  MT --> NB : Precision, Recall, F1, Speed
+  deactivate MT
+end
+
+NB -> MT : Pick best Spam model (F1 + Indian accuracy)
+activate MT
+MT --> NB : Best spam model + threshold
+deactivate MT
+
+note over NB, MT : Phase 2 starts after Spam model is ready
+NB -> MT : Train Sentiment model (Positive / Negative)
+activate MT
+MT --> NB : Sentiment model
+deactivate MT
+
+NB -> AS : Save models & test score summary
+activate AS
+AS --> NB : Files saved
+deactivate AS
+NB --> Developer : Show model comparison & test scores
+deactivate NB
+@enduml

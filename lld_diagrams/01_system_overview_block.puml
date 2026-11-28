@@ -1,0 +1,60 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+
+skinparam component {
+  BackgroundColor #F8FAFC
+  BorderColor #1F497D
+  FontColor #0F172A
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #1F497D
+  FontColor #1F497D
+  FontStyle bold
+}
+skinparam database {
+  BackgroundColor #FFF7ED
+  BorderColor #EC7C30
+}
+
+top to bottom direction
+
+package "1. Offline Training (Jupyter Notebook .ipynb)" as NB {
+  [Data Loader\n(Indian + Global + UCI)] as DL
+  [Text Cleaner\n(Links, Emojis, Hinglish)] as TC_OFF
+  [Word Converter\n(BoW / TF-IDF / Word2Vec)] as FV_OFF
+  [Phase 1: Spam Trainer\n(Compare Models)] as MT_SPAM
+  [Phase 2: Sentiment\n(Positive / Negative)] as MT_SENT
+
+  DL -> TC_OFF
+  TC_OFF -> FV_OFF
+  FV_OFF -> MT_SPAM
+  MT_SPAM -> MT_SENT : after best spam model
+}
+
+database "Saved Model Files & Test Scores" as ART
+[Models Kept in Memory] as CACHE
+
+package "2. Web App (Streamlit)" as ST {
+  [Web Screens\n(Single | Batch | Scores)] as UI
+  [Input & File\nChecks] as VAL
+  [Spam & Sentiment\nPredictor] as PRED
+  [Results & CSV\nDownload] as EXP
+
+  UI -> VAL
+  VAL -> PRED
+  PRED -> EXP
+}
+
+DL -[hidden]-> UI
+MT_SPAM --> ART
+MT_SENT --> ART
+ART -> CACHE : load once
+CACHE --> ST : reuse for checks
+@enduml

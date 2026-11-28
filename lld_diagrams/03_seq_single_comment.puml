@@ -1,0 +1,67 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam sequenceArrowThickness 1.5
+skinparam roundcorner 8
+
+skinparam participant {
+  BackgroundColor #F1F5F9
+  BorderColor #1F497D
+  FontColor #0F172A
+}
+skinparam actor {
+  BackgroundColor #FFF7ED
+  BorderColor #EC7C30
+}
+
+actor User
+participant "Streamlit UI\n(Screen 1)" as UI
+participant "Input\nChecks" as VAL
+participant "Memory\nCache" as CACHE
+participant "Text\nCleaner" as TC
+participant "Spam\nModel" as SPAM
+participant "Sentiment\nModel" as SENT
+
+User -> UI : Type comment + choose sentiment option\nClick "Analyze Comment"
+activate UI
+
+UI -> VAL : Check box is not empty & <= 1000 chars
+activate VAL
+alt Empty or over 1000 characters
+  VAL --> UI : Error ("Enter 1 to 1,000 characters")
+  UI --> User : Show warning message
+else Valid comment
+  VAL -> VAL : Server check (clean text type & length)
+  VAL -> CACHE : Get models kept in memory
+  activate CACHE
+  CACHE --> VAL : Word converter, spam & sentiment models
+  deactivate CACHE
+
+  VAL -> TC : Clean comment text
+  activate TC
+  TC --> VAL : Cleaned text
+  deactivate TC
+
+  VAL -> SPAM : Check if spam
+  activate SPAM
+  SPAM --> VAL : Spam or Not Spam + score (0 to 1)
+  deactivate SPAM
+
+  alt Sentiment ON and (Not Spam or Override)
+    VAL -> SENT : Check sentiment
+    activate SENT
+    SENT --> VAL : Positive or Negative + score
+    deactivate SENT
+  else Spam comment (Sentiment skipped)
+    VAL -> VAL : Sentiment = "N/A (Spam)"
+  end
+
+  VAL --> UI : Final prediction result
+  deactivate VAL
+  UI -> UI : Save result in current tab history
+  UI --> User : Show Spam badge, score & Sentiment card
+end
+deactivate UI
+@enduml

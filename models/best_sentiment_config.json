@@ -1,0 +1,51 @@
+{
+  "selected_family": "linear_svc",
+  "selected_label": "Sent: TF-IDF + LinearSVC",
+  "selected_version": "S_SVC_v5_TFIDF_12g_C2.0_isotonic",
+  "hyperparameters": {
+    "vectorizer": "tfidf",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 5000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "C": 2.0,
+    "class_weight": null,
+    "calibration_method": "isotonic",
+    "calibration_cv": 3
+  },
+  "optimal_sentiment_threshold": 0.5,
+  "config_default_threshold": 0.5,
+  "cv_metrics_5fold_unseen_videos": {
+    "accuracy_mean": 0.9876,
+    "accuracy_std": 0.0062,
+    "precision_mean": 0.9816,
+    "recall_mean": 0.9932,
+    "macro_f1_mean": 0.9875,
+    "macro_f1_std": 0.0062,
+    "roc_auc_mean": 0.9984
+  },
+  "holdout_fold0_metrics": {
+    "accuracy": 0.9888,
+    "precision": 0.9831,
+    "recall": 0.9953,
+    "macro_f1": 0.9888
+  },
+  "error_and_fairness_audit": {
+    "hinglish_accuracy": 0.9891,
+    "english_accuracy": 0.9849,
+    "contrastive_pos_accuracy": 1.0,
+    "scraped_indian_neg_recall": 0.7873,
+    "latency_ms_per_1k_comments": 24.85
+  },
+  "text_cleaning": {
+    "replace_urls": true,
+    "map_sentiment_emojis": true,
+    "expand_negations": true,
+    "lowercase": true,
+    "strip_punctuation": true,
+    "keep_hinglish": true
+  }
+}

@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam roundcorner 10
+
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #1F497D
+  FontColor #0F172A
+  StartColor #EC7C30
+  EndColor #1F497D
+}
+
+[*] --> AppStartup : Start Streamlit App
+AppStartup --> SidebarNav : Load trained models once into memory
+
+state "Left Sidebar Menu" as SidebarNav
+
+SidebarNav --> Screen1 : Open "Single Comment"
+SidebarNav --> Screen2 : Open "Batch CSV Upload"
+SidebarNav --> Screen3 : Open "Model Scores"
+
+state "Screen 1: Single Comment Check" as Screen1 {
+  [*] --> InputBox
+  InputBox : Comment Box + Sentiment Toggle
+  InputBox --> Seq2Trigger : Click Analyze
+  Seq2Trigger : [Uses Sequence Diagram 2:\nSingle Comment Check]
+  Seq2Trigger --> ValidationErr1 : Empty / > 1000 chars
+  ValidationErr1 --> InputBox : Show warning
+  Seq2Trigger --> SingleResult : Valid check
+  SingleResult : Spam Badge + Score +\nSentiment + Tab History
+}
+
+state "Screen 2: Batch CSV Analyzer" as Screen2 {
+  [*] --> UploadWidget
+  UploadWidget : .csv Upload (<=5 MB) + Column Picker
+  UploadWidget --> Seq3Trigger : Click Analyze Batch
+  Seq3Trigger : [Uses Sequence Diagram 3:\nBatch CSV Upload & Export]
+  Seq3Trigger --> ValidationErr2 : Bad CSV / >5MB / missing col
+  ValidationErr2 --> UploadWidget : Show error
+  Seq3Trigger --> BatchResult : Valid batch
+  BatchResult : Summary Counts + Table +\nDownload Results CSV
+}
+
+state "Screen 3: Model Comparison" as Screen3 {
+  [*] --> BenchmarkView
+  BenchmarkView : Reads saved scores from\n[Sequence Diagram 1 (.ipynb)]
+  BenchmarkView : Shows UCI vs Indian+Global Bias\nand Model F1 Comparison
+}
+
+@enduml
