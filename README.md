@@ -149,5 +149,6 @@ Detecting_Youtube_Comment_Spam/
 ├── test_app.py                              # Unit & pipeline test suite (UT-01..UT-10)
 ├── config.json                              # Central configuration & custom test suites
 ├── requirements.txt                         # Python dependencies
+├── Detecting_Youtube_Comment_Spam_LLD_Final.pptx
 └── README.md
 ```
