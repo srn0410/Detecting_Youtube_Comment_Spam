@@ -1,6 +1,4 @@
-# Presentation & Office lock files
-*.pptx
-~$*
+
 
 # Python & caches
 __pycache__/
